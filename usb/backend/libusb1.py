@@ -839,39 +839,35 @@ class _LibUSB(usb.backend.IBackend):
 
     @methodtrace(_logger)
     def bulk_write(self, dev_handle, ep, intf, data, timeout):
-        return self.__write(self.lib.libusb_bulk_transfer,
-                            dev_handle,
-                            ep,
-                            intf,
-                            data,
-                            timeout)
+        return self.__transfer(self.lib.libusb_bulk_transfer,
+                               dev_handle,
+                               ep,
+                               data,
+                               timeout)
 
     @methodtrace(_logger)
     def bulk_read(self, dev_handle, ep, intf, buff, timeout):
-        return self.__read(self.lib.libusb_bulk_transfer,
-                           dev_handle,
-                           ep,
-                           intf,
-                           buff,
-                           timeout)
+        return self.__transfer(self.lib.libusb_bulk_transfer,
+                               dev_handle,
+                               ep,
+                               buff,
+                               timeout)
 
     @methodtrace(_logger)
     def intr_write(self, dev_handle, ep, intf, data, timeout):
-        return self.__write(self.lib.libusb_interrupt_transfer,
-                            dev_handle,
-                            ep,
-                            intf,
-                            data,
-                            timeout)
+        return self.__transfer(self.lib.libusb_interrupt_transfer,
+                               dev_handle,
+                               ep,
+                               data,
+                               timeout)
 
     @methodtrace(_logger)
     def intr_read(self, dev_handle, ep, intf, buff, timeout):
-        return self.__read(self.lib.libusb_interrupt_transfer,
-                           dev_handle,
-                           ep,
-                           intf,
-                           buff,
-                           timeout)
+        return self.__transfer(self.lib.libusb_interrupt_transfer,
+                               dev_handle,
+                               ep,
+                               buff,
+                               timeout)
 
     @methodtrace(_logger)
     def iso_write(self, dev_handle, ep, intf, data, timeout):
@@ -928,23 +924,7 @@ class _LibUSB(usb.backend.IBackend):
     def attach_kernel_driver(self, dev_handle, intf: int):
         _check(self.lib.libusb_attach_kernel_driver(dev_handle.handle, intf))
 
-    def __write(self, fn, dev_handle, ep, intf, data, timeout):
-        address, length = data.buffer_info()
-        length *= data.itemsize
-        transferred = c_int()
-        retval = fn(dev_handle.handle,
-                  ep,
-                  cast(address, POINTER(c_ubyte)),
-                  length,
-                  byref(transferred),
-                  timeout)
-        # do not assume LIBUSB_ERROR_TIMEOUT means no I/O.
-        if not (transferred.value and retval == LIBUSB_ERROR_TIMEOUT):
-            _check(retval)
-
-        return transferred.value
-
-    def __read(self, fn, dev_handle, ep, intf, buff, timeout):
+    def __transfer(self, fn, dev_handle, ep, buff, timeout):
         address, length = buff.buffer_info()
         length *= buff.itemsize
         transferred = c_int()
