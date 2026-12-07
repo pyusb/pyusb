@@ -69,7 +69,7 @@ def _set_attr(input, output, fields):
 def _try_getattr(object, name):
     try:
         attr = getattr(object, name)
-    except :
+    except Exception:
         attr = _sentinel
     return attr
 
@@ -85,7 +85,7 @@ def _try_get_string(dev, index, langid = None, default_str_i0 = "",
                 string = util.get_string(dev, index)
             else:
                 string = util.get_string(dev, index, langid)
-        except :
+        except Exception:
             string = default_access_error
     return string
 
