@@ -542,38 +542,35 @@ class _LibUSB(usb.backend.IBackend):
 
     @methodtrace(_logger)
     def bulk_write(self, dev_handle, ep, intf, data, timeout):
-        return self.__write(_lib.usb_bulk_write,
-                            dev_handle,
-                            ep,
-                            intf,
-                            data, timeout)
+        return self.__transfer(_lib.usb_bulk_write,
+                               dev_handle,
+                               ep,
+                               data,
+                               timeout)
 
     @methodtrace(_logger)
     def bulk_read(self, dev_handle, ep, intf, buff, timeout):
-        return self.__read(_lib.usb_bulk_read,
-                           dev_handle,
-                           ep,
-                           intf,
-                           buff,
-                           timeout)
+        return self.__transfer(_lib.usb_bulk_read,
+                               dev_handle,
+                               ep,
+                               buff,
+                               timeout)
 
     @methodtrace(_logger)
     def intr_write(self, dev_handle, ep, intf, data, timeout):
-        return self.__write(_lib.usb_interrupt_write,
-                            dev_handle,
-                            ep,
-                            intf,
-                            data,
-                            timeout)
+        return self.__transfer(_lib.usb_interrupt_write,
+                               dev_handle,
+                               ep,
+                               data,
+                               timeout)
 
     @methodtrace(_logger)
     def intr_read(self, dev_handle, ep, intf, buff, timeout):
-        return self.__read(_lib.usb_interrupt_read,
-                           dev_handle,
-                           ep,
-                           intf,
-                           buff,
-                           timeout)
+        return self.__transfer(_lib.usb_interrupt_read,
+                               dev_handle,
+                               ep,
+                               buff,
+                               timeout)
 
     @methodtrace(_logger)
     def iso_write(self, dev_handle, ep, intf, data, timeout):
@@ -675,9 +672,9 @@ class _LibUSB(usb.backend.IBackend):
                     length))
         return cast(name, c_char_p).value
 
-    def __write(self, fn, dev_handle, ep, intf, data, timeout):
-        address, length = data.buffer_info()
-        length *= data.itemsize
+    def __transfer(self, fn, dev_handle, ep, buff, timeout):
+        address, length = buff.buffer_info()
+        length *= buff.itemsize
         return int(_check(fn(
                         dev_handle,
                         ep,
@@ -685,18 +682,6 @@ class _LibUSB(usb.backend.IBackend):
                         length,
                         timeout
                     )))
-
-    def __read(self, fn, dev_handle, ep, intf, buff, timeout):
-        address, length = buff.buffer_info()
-        length *= buff.itemsize
-        ret = int(_check(fn(
-                    dev_handle,
-                    ep,
-                    cast(address, c_char_p),
-                    length,
-                    timeout
-                )))
-        return ret
 
     def __iso_transfer(self, dev_handle, ep, intf, data, timeout):
         context = c_void_p()
