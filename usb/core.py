@@ -69,7 +69,7 @@ def _set_attr(input, output, fields):
 def _try_getattr(object, name):
     try:
         attr = getattr(object, name)
-    except :
+    except Exception:
         attr = _sentinel
     return attr
 
@@ -85,7 +85,7 @@ def _try_get_string(dev, index, langid = None, default_str_i0 = "",
                 string = util.get_string(dev, index)
             else:
                 string = util.get_string(dev, index, langid)
-        except :
+        except Exception:
             string = default_access_error
     return string
 
@@ -774,7 +774,7 @@ class Device(_objfinalizer.AutoFinalizedObject):
         except USBError:
             try:
                 configuration = self.get_active_configuration()
-                string += "\n%s" % (configuration.info)
+                string += "\n%s" % str(configuration)
             except USBError:
                 string += " USBError Accessing Configurations"
         return string
@@ -972,8 +972,10 @@ class Device(_objfinalizer.AutoFinalizedObject):
         r"""Reset the device."""
         self._ctx.managed_open()
         self._ctx.dispose(self, False)
-        self._ctx.backend.reset_device(self._ctx.handle)
-        self._ctx.dispose(self, True)
+        try:
+            self._ctx.backend.reset_device(self._ctx.handle)
+        finally:
+            self._ctx.dispose(self, True)
 
     def write(self, endpoint, data, timeout = None):
         r"""Write data to the endpoint.
@@ -991,14 +993,16 @@ class Device(_objfinalizer.AutoFinalizedObject):
         """
         backend = self._ctx.backend
 
-        fn_map = {
-                    util.ENDPOINT_TYPE_BULK:backend.bulk_write,
-                    util.ENDPOINT_TYPE_INTR:backend.intr_write,
-                    util.ENDPOINT_TYPE_ISO:backend.iso_write
-                }
-
         intf, ep = self._ctx.setup_request(self, endpoint)
-        fn = fn_map[util.endpoint_type(ep.bmAttributes)]
+        ep_type = util.endpoint_type(ep.bmAttributes)
+        if ep_type == util.ENDPOINT_TYPE_BULK:
+            fn = backend.bulk_write
+        elif ep_type == util.ENDPOINT_TYPE_INTR:
+            fn = backend.intr_write
+        elif ep_type == util.ENDPOINT_TYPE_ISO:
+            fn = backend.iso_write
+        else:
+            raise KeyError(ep_type)
 
         return fn(
                 self._ctx.handle,
@@ -1026,14 +1030,16 @@ class Device(_objfinalizer.AutoFinalizedObject):
         """
         backend = self._ctx.backend
 
-        fn_map = {
-                    util.ENDPOINT_TYPE_BULK:backend.bulk_read,
-                    util.ENDPOINT_TYPE_INTR:backend.intr_read,
-                    util.ENDPOINT_TYPE_ISO:backend.iso_read
-                }
-
         intf, ep = self._ctx.setup_request(self, endpoint)
-        fn = fn_map[util.endpoint_type(ep.bmAttributes)]
+        ep_type = util.endpoint_type(ep.bmAttributes)
+        if ep_type == util.ENDPOINT_TYPE_BULK:
+            fn = backend.bulk_read
+        elif ep_type == util.ENDPOINT_TYPE_INTR:
+            fn = backend.intr_read
+        elif ep_type == util.ENDPOINT_TYPE_ISO:
+            fn = backend.iso_read
+        else:
+            raise KeyError(ep_type)
 
         if isinstance(size_or_buffer, array.array):
             buff = size_or_buffer
@@ -1083,7 +1089,7 @@ class Device(_objfinalizer.AutoFinalizedObject):
 
         # Thanks to Johannes Stezenbach to point me out that we need to
         # claim the recipient interface
-        recipient = bmRequestType & 3
+        recipient = bmRequestType & 0x1f
         rqtype = bmRequestType & (3 << 5)
         if recipient == util.CTRL_RECIPIENT_INTERFACE \
                 and rqtype != util.CTRL_TYPE_VENDOR:

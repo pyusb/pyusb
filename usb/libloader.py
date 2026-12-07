@@ -192,7 +192,8 @@ def load_locate_library(candidates, cygwin_lib, name,
     """
     if sys.platform == 'cygwin':
         if cygwin_lib:
-            loaded_lib = load_library(cygwin_lib, name, cygwin_cls)
+            lib = cygwin_lib
+            loaded_lib = load_library(lib, name, cygwin_cls)
         else:
             raise NoLibraryCandidatesException(name)
     elif candidates:
@@ -216,8 +217,7 @@ def load_locate_library(candidates, cygwin_lib, name,
                     s for s in check_symbols if not hasattr(loaded_lib, s)
         ]
         if symbols_missing:
-            msg = ('%r, missing symbols: %r', lib, symbols_missing )
-            _LOGGER.error(msg)
+            _LOGGER.error('%r, missing symbols: %r', lib, symbols_missing)
             raise LibraryMissingSymbolsException(lib)
         else:
             return loaded_lib
