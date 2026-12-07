@@ -134,7 +134,7 @@ class Configuration(object):
                                         [Interface(i) for i in cfg],
                                         key=lambda i: i.interfaceNumber
                                     ),
-                                    lambda i: i.alternateSetting)
+                                    lambda i: i.interfaceNumber)
                         ]
 
 class DeviceHandle(_objfinalizer.AutoFinalizedObject):
