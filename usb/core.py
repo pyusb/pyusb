@@ -774,7 +774,7 @@ class Device(_objfinalizer.AutoFinalizedObject):
         except USBError:
             try:
                 configuration = self.get_active_configuration()
-                string += "\n%s" % (configuration.info)
+                string += "\n%s" % str(configuration)
             except USBError:
                 string += " USBError Accessing Configurations"
         return string
