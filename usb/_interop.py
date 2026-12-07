@@ -43,18 +43,18 @@ __all__ = []
 assert sys.hexversion >= 0x030900f0
 
 def as_array(data_or_length=None):
-    """Convert loosely specified `data_or_length` to a byte array.
+    """Convert loosely specified `data_or_length` to an array.
 
     The following types of `data_or_length` are supported:
 
-    - an `array('B')` value (no-op, returns it back);
+    - an `array.array` value (no-op, returns it back);
     - the `None` value (returns an new empty array);
     - an integer length (returns a new array with the specified size);
     - lists or iterables of small enough integers;
     - strings.
     """
 
-    if isinstance(data_or_length, array.array) and data_or_length.typecode == 'B':
+    if isinstance(data_or_length, array.array):
         return data_or_length
 
     if isinstance(data_or_length, str):

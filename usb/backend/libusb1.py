@@ -658,6 +658,7 @@ class _DeviceHandle(object):
 class _IsoTransferHandler(_objfinalizer.AutoFinalizedObject):
     def __init__(self, dev_handle, ep, buff, timeout):
         address, length = buff.buffer_info()
+        length *= buff.itemsize
 
         packet_length = _lib.libusb_get_max_iso_packet_size(dev_handle.devid, ep)
         packet_count = int(math.ceil(float(length) / packet_length))

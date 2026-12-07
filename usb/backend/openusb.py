@@ -652,6 +652,7 @@ class _OpenUSB(usb.backend.IBackend):
         request = _openusb_bulk_request()
         memset(byref(request), 0, sizeof(request))
         payload, request.length = data.buffer_info()
+        request.length *= data.itemsize
         request.payload = cast(payload, POINTER(c_uint8))
         request.timeout = timeout
         _check(_lib.openusb_bulk_xfer(dev_handle, intf, ep, byref(request)))
@@ -662,6 +663,7 @@ class _OpenUSB(usb.backend.IBackend):
         request = _openusb_bulk_request()
         memset(byref(request), 0, sizeof(request))
         payload, request.length = buff.buffer_info()
+        request.length *= buff.itemsize
         request.payload = cast(payload, POINTER(c_uint8))
         request.timeout = timeout
         _check(_lib.openusb_bulk_xfer(dev_handle, intf, ep, byref(request)))
@@ -672,6 +674,7 @@ class _OpenUSB(usb.backend.IBackend):
         request = _openusb_intr_request()
         memset(byref(request), 0, sizeof(request))
         payload, request.length = data.buffer_info()
+        request.length *= data.itemsize
         request.payload = cast(payload, POINTER(c_uint8))
         request.timeout = timeout
         _check(_lib.openusb_intr_xfer(dev_handle, intf, ep, byref(request)))
@@ -682,6 +685,7 @@ class _OpenUSB(usb.backend.IBackend):
         request = _openusb_intr_request()
         memset(byref(request), 0, sizeof(request))
         payload, request.length = buff.buffer_info()
+        request.length *= buff.itemsize
         request.payload = cast(payload, POINTER(c_uint8))
         request.timeout = timeout
         _check(_lib.openusb_intr_xfer(dev_handle, intf, ep, byref(request)))
