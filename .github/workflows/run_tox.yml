@@ -6,9 +6,17 @@ jobs:
   build:
     runs-on: ${{ matrix.platform }}
     strategy:
+      fail-fast: false
       matrix:
         platform: [ubuntu-latest, macos-latest, windows-latest]
         python-version: ['3.9', '3.10', '3.11', '3.12', '3.13', '3.14']
+        exclude:
+          - platform: ubuntu-latest
+            python-version: '3.9'
+        include:
+          # Python 3.9 is not available on Ubuntu 26.04.
+          - platform: ubuntu-24.04
+            python-version: '3.9'
 
     steps:
     - uses: actions/checkout@v4
@@ -19,7 +27,7 @@ jobs:
     - name: Install Python dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install setuptools>=30.3.0 tox
+        python -m pip install "setuptools>=30.3.0" tox
     - name: Install libusb-1.0 (Windows)
       if: startsWith(matrix.platform, 'windows-')
       shell: pwsh
@@ -31,7 +39,11 @@ jobs:
       run: |
         brew install libusb
     - id: pyver2toxenv
+      shell: python
       run: |
-        python -c "import sys; print('::set-output name=toxenv::py' + sys.argv[1].replace('.', ''))" ${{ matrix.python-version }}
+        import os
+        import sys
+        with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+            print(f'toxenv=py{sys.version_info.major}{sys.version_info.minor}', file=output)
     - name: Test with tox
       run: tox -e ${{ steps.pyver2toxenv.outputs.toxenv }}
