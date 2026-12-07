@@ -663,7 +663,10 @@ class _IsoTransferHandler(_objfinalizer.AutoFinalizedObject):
         packet_length = _lib.libusb_get_max_iso_packet_size(dev_handle.devid, ep)
         packet_count = int(math.ceil(float(length) / packet_length))
 
-        self.transfer = _lib.libusb_alloc_transfer(packet_count)
+        transfer = _lib.libusb_alloc_transfer(packet_count)
+        if not transfer:
+            _check(LIBUSB_ERROR_NO_MEM)
+        self.transfer = transfer
 
         _lib.libusb_fill_iso_transfer(self.transfer,
                                       dev_handle.handle,
