@@ -1083,7 +1083,7 @@ class Device(_objfinalizer.AutoFinalizedObject):
 
         # Thanks to Johannes Stezenbach to point me out that we need to
         # claim the recipient interface
-        recipient = bmRequestType & 3
+        recipient = bmRequestType & 0x1f
         rqtype = bmRequestType & (3 << 5)
         if recipient == util.CTRL_RECIPIENT_INTERFACE \
                 and rqtype != util.CTRL_TYPE_VENDOR:
