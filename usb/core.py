@@ -993,14 +993,16 @@ class Device(_objfinalizer.AutoFinalizedObject):
         """
         backend = self._ctx.backend
 
-        fn_map = {
-                    util.ENDPOINT_TYPE_BULK:backend.bulk_write,
-                    util.ENDPOINT_TYPE_INTR:backend.intr_write,
-                    util.ENDPOINT_TYPE_ISO:backend.iso_write
-                }
-
         intf, ep = self._ctx.setup_request(self, endpoint)
-        fn = fn_map[util.endpoint_type(ep.bmAttributes)]
+        ep_type = util.endpoint_type(ep.bmAttributes)
+        if ep_type == util.ENDPOINT_TYPE_BULK:
+            fn = backend.bulk_write
+        elif ep_type == util.ENDPOINT_TYPE_INTR:
+            fn = backend.intr_write
+        elif ep_type == util.ENDPOINT_TYPE_ISO:
+            fn = backend.iso_write
+        else:
+            raise KeyError(ep_type)
 
         return fn(
                 self._ctx.handle,
@@ -1028,14 +1030,16 @@ class Device(_objfinalizer.AutoFinalizedObject):
         """
         backend = self._ctx.backend
 
-        fn_map = {
-                    util.ENDPOINT_TYPE_BULK:backend.bulk_read,
-                    util.ENDPOINT_TYPE_INTR:backend.intr_read,
-                    util.ENDPOINT_TYPE_ISO:backend.iso_read
-                }
-
         intf, ep = self._ctx.setup_request(self, endpoint)
-        fn = fn_map[util.endpoint_type(ep.bmAttributes)]
+        ep_type = util.endpoint_type(ep.bmAttributes)
+        if ep_type == util.ENDPOINT_TYPE_BULK:
+            fn = backend.bulk_read
+        elif ep_type == util.ENDPOINT_TYPE_INTR:
+            fn = backend.intr_read
+        elif ep_type == util.ENDPOINT_TYPE_ISO:
+            fn = backend.iso_read
+        else:
+            raise KeyError(ep_type)
 
         if isinstance(size_or_buffer, array.array):
             buff = size_or_buffer
