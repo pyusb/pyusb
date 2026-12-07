@@ -712,8 +712,8 @@ class _OpenUSB(usb.backend.IBackend):
         request = _openusb_ctrl_request()
         request.setup.bmRequestType = bmRequestType
         request.setup.bRequest = bRequest
-        request.setup.wValue
-        request.setup.wIndex
+        request.setup.wValue = wValue
+        request.setup.wIndex = wIndex
         request.timeout = timeout
 
         direction = usb.util.ctrl_direction(bmRequestType)
@@ -739,7 +739,7 @@ class _OpenUSB(usb.backend.IBackend):
         self.ctrl_transfer(
             dev_handle,
             bmRequestType,
-            0x03,
+            0x01,
             0,
             ep,
             _interop.as_array(),
