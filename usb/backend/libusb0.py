@@ -437,7 +437,7 @@ def _check(ret):
             # message from the return code
             # Thanks to Nicholas Wheeler to point out the problem...
             # Also see issue #2860940
-            if errmsg.lower() == 'no error':
+            if errmsg.lower() == b'no error':
                 errmsg = os.strerror(-ret)
         else:
             return ret
