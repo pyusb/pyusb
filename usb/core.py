@@ -972,8 +972,10 @@ class Device(_objfinalizer.AutoFinalizedObject):
         r"""Reset the device."""
         self._ctx.managed_open()
         self._ctx.dispose(self, False)
-        self._ctx.backend.reset_device(self._ctx.handle)
-        self._ctx.dispose(self, True)
+        try:
+            self._ctx.backend.reset_device(self._ctx.handle)
+        finally:
+            self._ctx.dispose(self, True)
 
     def write(self, endpoint, data, timeout = None):
         r"""Write data to the endpoint.
