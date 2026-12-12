@@ -87,7 +87,7 @@ class IBackend(_objfinalizer.AutoFinalizedObject):
 
     IBackend is the basic interface for backend implementations. By default,
     the methods of the interface raise a NotImplementedError exception. A
-    backend implementation should replace the methods to provide the funcionality
+    backend implementation should replace the methods to provide the functionality
     necessary.
 
     As Python is a dynamic typed language, you are not obligated to inherit from
@@ -126,7 +126,7 @@ class IBackend(_objfinalizer.AutoFinalizedObject):
         r"""Return a configuration descriptor of the given device.
 
         The object returned is required to have all the Configuration Descriptor
-        fields acessible as member variables. They must be convertible (but
+        fields accessible as member variables. They must be convertible (but
         not required to be equal) to the int type.
 
         The dev parameter is the device identification object.
@@ -156,7 +156,7 @@ class IBackend(_objfinalizer.AutoFinalizedObject):
         r"""Return an endpoint descriptor of the given device.
 
         The object returned is required to have all the Endpoint Descriptor
-        fields acessible as member variables. They must be convertible (but
+        fields accessible as member variables. They must be convertible (but
         not required to be equal) to the int type.
 
         The ep parameter is the endpoint logical index (not the bEndpointAddress
