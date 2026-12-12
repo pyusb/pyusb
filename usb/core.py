@@ -101,7 +101,7 @@ def _try_lookup(table, value, default = ""):
 
 class _DescriptorInfo(str):
     """ this class is used so that when a descriptor is shown on the
-    terminal it is propely formatted """
+    terminal it is properly formatted """
     def __repr__(self):
         return self
 
@@ -1244,7 +1244,7 @@ def find(find_all=False, backend = None, custom_match = None, **args):
     will return the Device object for the device with idVendor field equals
     to 0x3f4 and idProduct equals to 0x2009.
 
-    If there is more than one device which matchs the criteria, the first one
+    If there is more than one device which matches the criteria, the first one
     found will be returned. If a matching device cannot be found the function
     returns None. If you want to get all devices, you can set the parameter
     find_all to True, then find will return an iterator with all matched devices.
@@ -1296,7 +1296,7 @@ def find(find_all=False, backend = None, custom_match = None, **args):
 
     PyUSB has builtin backends for libusb 0.1, libusb 1.0 and OpenUSB.  If you
     do not supply a backend explicitly, find() function will select one of the
-    predefineds backends according to system availability.
+    predefined backends according to system availability.
 
     Backends are explained in the usb.backend module.
     """
