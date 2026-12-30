@@ -66,6 +66,8 @@ setup(
     author='Jonas Malaco',
     author_email='me@jonasmalaco.com',
     url='https://pyusb.github.io/pyusb',
+    license_expression='BSD-3-Clause',
+    license_files=['LICENSE'],
     project_urls={
         'docs/Tutorial': 'https://github.com/pyusb/pyusb/blob/master/docs/tutorial.rst',
         'docs/FAQ': 'https://github.com/pyusb/pyusb/blob/master/docs/faq.rst',
@@ -87,7 +89,6 @@ Python >= 3.9, ctypes and a pre-built USB backend library
         'Intended Audience :: Science/Research', # interface with instruments
         'Intended Audience :: System Administrators', # integrate strange devs
         'Intended Audience :: Telecommunications Industry', # telecomm devs
-        'License :: OSI Approved :: BSD License',
         'Natural Language :: English',
         # try to union the OSes that can build any of the backend libraries...
         'Operating System :: MacOS :: MacOS X',
